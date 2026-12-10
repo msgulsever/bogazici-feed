@@ -172,3 +172,24 @@ body.current-page-page-detail .contentbox-body [style*="margin-top: 0in"] {
    ──────────────────────────────────────────────────────────────────────── */
 .logo a img { aspect-ratio: 400 / 208; width: 260px; height: auto; }
 @media (max-width: 767px) { .logo a img { width: 192px; } }
+
+/* ── Slider kurulmadan önce yer ayırma (CLS) ─────────────────────────────
+   Tema slick slider'ları kurulana kadar height:0 tutuyor; kurulunca açılıp
+   sayfayı itiyor. Mobil ürün sayfasında Lighthouse CLS 0,7-1,0 idi, bu
+   kurallarla 0,002 (10 Ara 2026). Yalnız :not(.slick-slider) evresine
+   dokunur; kurulumdan sonraki görünüm değişmez (son yükseklikler ölçüldü).
+   Sayılar temanın kurulmuş hâlinden: 4'lü küçük resim, telefonda 2'li
+   benzer ürünler + 44px nokta/boşluk. Tema değişirse yeniden ölç.
+   ──────────────────────────────────────────────────────────────────────── */
+.header-top-bar:not(.slick-slider) { height: auto; overflow: hidden; }
+.header-top-bar:not(.slick-slider) > :not(:first-child) { display: none; }
+@media (max-width: 991px) {
+  .product-image-slider:not(.slick-slider) { height: auto; margin-bottom: var(--spacer-8); }
+  .product-image-slider:not(.slick-slider) > :not(:first-child) { display: none; }
+  #product-thumb-image:not(.slick-slider) { display: flex; height: auto; overflow: hidden; }
+  #product-thumb-image:not(.slick-slider) > .thumb-item { flex: 0 0 25%; min-width: 0; }
+}
+@media (max-width: 767px) {
+  .product-left ~ .default-products .products-content:not(.slick-slider) { display: flex; flex-wrap: nowrap; height: auto; overflow: hidden; padding-bottom: 44px; }
+  .product-left ~ .default-products .products-content:not(.slick-slider) > * { flex: 0 0 50%; max-width: 50%; }
+}
