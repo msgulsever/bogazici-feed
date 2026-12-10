@@ -163,3 +163,12 @@ body.current-page-page-detail .contentbox-body [style*="margin-bottom: 0in"],
 body.current-page-page-detail .contentbox-body [style*="margin-top: 0in"] {
   margin-bottom: 1.05em !important;
 }
+
+/* ── Logo yer ayırma (tüm sayfalar) ───────────────────────────────────────
+   Tema logoyu genişlik/yükseklik vermeden ve loading="lazy" ile basıyor;
+   yüklenene kadar 0x0 kalıyor, gelince başlık 117-129px uzuyor ve sayfa
+   aşağı kayıyor (Lighthouse CLS'nin ana kaynağı, 10 Ara 2026). logo.webp
+   400x208; tema max-height 135px, mobilde 100px. Logo değişirse oranı güncelle.
+   ──────────────────────────────────────────────────────────────────────── */
+.logo a img { aspect-ratio: 400 / 208; width: 260px; height: auto; }
+@media (max-width: 767px) { .logo a img { width: 192px; } }
