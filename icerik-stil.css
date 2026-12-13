@@ -197,3 +197,24 @@ body.current-page-page-detail .contentbox-body [style*="margin-top: 0in"] {
 /* Ana sayfa kampanya slider'ı: aynı height:0 deseni; masaüstü CLS 0,204 → ~0 (11 Ara 2026). */
 .entry-slider .theme-slider:not(.slick-slider) { height: auto; overflow: hidden; }
 .entry-slider .theme-slider:not(.slick-slider) > :not(:first-child) { display: none; }
+
+/* ── Stoksuz üründe stoklu alternatifler (ek.js 10) ──────────────────────
+   Kutu veri gelince eklenir; yeri baştan ayrılır ki sayfa kaymasın. Kutunun
+   toplam yüksekliği --bgz-alt-h ile aynı olmalı (13 Ara 2026). :has()
+   desteklemeyen tarayıcıda yer ayrılmaz, kutu yine eklenir.
+   ──────────────────────────────────────────────────────────────────────── */
+:root { --bgz-alt-h: 250px; }
+.product-list-group:has(.product-cart-buttons .remind-me-button):not(.bgz-alt-var)::after {
+  content: ""; display: block; height: var(--bgz-alt-h);
+}
+.bgz-alt { box-sizing: border-box; height: var(--bgz-alt-h); padding-top: 14px; }
+.bgz-alt-ic { box-sizing: border-box; height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border: 1px solid #e3e3e3; border-radius: 12px; }
+.bgz-alt-baslik { font-weight: 600; font-size: 14px; line-height: 20px; }
+.bgz-alt-urun { display: flex; align-items: center; gap: 12px; min-height: 0; height: 54px; flex: 0 0 54px;
+  color: inherit; text-decoration: none; border-radius: 8px; }
+.bgz-alt-urun:hover span { text-decoration: underline; }
+.bgz-alt-urun img { flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; }
+.bgz-alt-urun span { font-size: 13px; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bgz-alt-not { font-size: 13px; line-height: 18px; margin: 0; }
+.bgz-alt-kat { font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; }

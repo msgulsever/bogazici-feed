@@ -23,6 +23,8 @@
      7) "En Populer Olanlar" basligi (liste kategoriye gore degismiyor)
      8) urun sayfasinda KDV dahil tutar hic gorunmuyordu
      9) bos liste sayfalari (69 marka + 15 kategori + blog/haber) indeksleniyordu
+     10) stoksuz urunde stoklu alternatifler (Google'dan en cok gelen 100 urun
+         sayfasinin 67'si stoksuzdu, 13 Ara 2026)
      (canonical'a DOKUNULMUYOR - tema dogru basiyor, bkz. aramaNoindex notu)
 */
 (function () {
@@ -382,6 +384,85 @@
     } catch (e) {}
   }
 
+  /* 10) Veri: biosis her sabah besleme ile birlikte alternatif/<no>.json yazar
+     (ayni alt kategori, stokta, fiyati yakin; sarf malzemede ortak model kodu).
+     Fiyat ve "stokta" iddiasi yazilmaz: veri gunde birkac kez yenilenir, jsDelivr
+     @main 12 saate kadar onbellekler, arada stok bitebilir. Kutunun yeri icerik-stil.css'te
+     bastan ayriliyor (.product-list-group:has(.remind-me-button)::after);
+     YUKSEKLIK ORADAKI --bgz-alt-h ILE AYNI KALMALI, yoksa sayfa kayar.
+     parcaNo biosis alternatif.parca_no ile birebir ayni olmali. */
+  function stoksuzAlternatif() {
+    try {
+      var dugme = document.querySelector(".product-cart-buttons .remind-me-button");
+      var grup = dugme && dugme.closest(".product-list-group");
+      var m = location.pathname.match(/^\/urun\/([a-z0-9-]+)\/?$/);
+      if (!grup || !m || grup.querySelector("[data-bgz-alt]")) return;
+      var slug = m[1], h = 0;
+      for (var i = 0; i < slug.length; i++) h = (Math.imul(h, 31) + slug.charCodeAt(i)) >>> 0;
+
+      function el(etiket, sinif, metin) {
+        var e = document.createElement(etiket);
+        if (sinif) e.className = sinif;
+        if (metin) e.textContent = metin;
+        return e;
+      }
+      function yerlestir(ic) {
+        var kutu = el("div", "bgz-alt");
+        kutu.setAttribute("data-bgz-alt", "1");
+        kutu.appendChild(ic);
+        grup.appendChild(kutu);
+        grup.classList.add("bgz-alt-var");
+      }
+      function yedek() {
+        var ic = el("div", "bgz-alt-ic");
+        ic.appendChild(el("div", "bgz-alt-baslik", "Bu ürün şu an stokta yok"));
+        ic.appendChild(el("p", "bgz-alt-not",
+          "Stok gelince haber almak için yukarıdaki düğmeyi kullanabilirsiniz."));
+        var k = document.querySelectorAll('#breadcrumbs a[href^="/kategori/"]');
+        if (k.length) {
+          var a = el("a", "bgz-alt-kat", "Kategorideki diğer ürünlere göz atın →");
+          a.href = k[k.length - 1].getAttribute("href");
+          ic.appendChild(a);
+        }
+        yerlestir(ic);
+      }
+
+      fetch("https://cdn.jsdelivr.net/gh/msgulsever/bogazici-feed@main/alternatif/" + (h % 128) + ".json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (d) {
+          var liste = (d && d.s && d.s[slug]) || [];
+          var ic = el("div", "bgz-alt-ic");
+          ic.appendChild(el("div", "bgz-alt-baslik", "Bunun yerine bakabileceğiniz ürünler"));
+          var adet = 0;
+          for (var j = 0; j < liste.length && adet < 3; j++) {
+            var u = d.u && d.u[liste[j]];
+            if (!u || !/^[a-z0-9-]+$/.test(liste[j])) continue;
+            var a = el("a", "bgz-alt-urun");
+            a.href = "/urun/" + liste[j];
+            if (u.g) {
+              var img = el("img");
+              img.src = "/idea/fa/34/myassets/products/" +
+                String(u.g).replace(/(\.[a-z0-9]+)(\?|$)/i, "_min$1$2");
+              img.alt = ""; img.width = 48; img.height = 48;
+              img.loading = "lazy"; img.decoding = "async";
+              a.appendChild(img);
+            }
+            a.appendChild(el("span", "", u.a));
+            a.addEventListener("click", function () {
+              try {
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ event: "stoksuz_alternatif_click", page_url: location.href });
+              } catch (e) {}
+            });
+            ic.appendChild(a);
+            adet++;
+          }
+          if (adet) yerlestir(ic); else yedek();
+        });
+    } catch (e) {}
+  }
+
   function calistir() {
     aramaNoindex();
     bosListeNoindex();
@@ -394,6 +475,7 @@
     kdvDahilSatir();
     whatsapp();
     cerezBaglantisi();
+    stoksuzAlternatif();
   }
 
   /* robots etiketi <head>'e mumkun olan en erken anda girsin; DOM'a dokunan
