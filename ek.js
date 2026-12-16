@@ -25,6 +25,7 @@
      9) bos liste sayfalari (69 marka + 15 kategori + blog/haber) indeksleniyordu
      10) stoksuz urunde stoklu alternatifler (Google'dan en cok gelen 100 urun
          sayfasinin 67'si stoksuzdu, 13 Ara 2026)
+     11) marka sayfasinda <h1> yok (Bing Webmaster onerisi, 16 Ara 2026)
      (canonical'a DOKUNULMUYOR - tema dogru basiyor, bkz. aramaNoindex notu)
 */
 (function () {
@@ -463,6 +464,22 @@
     } catch (e) {}
   }
 
+  /* 11) Tema marka sayfasina <h1> basmiyor (kategori sayfasi basiyor), Bing
+     Webmaster "The <h1> tag is missing" diye isaretledi (16 Ara 2026).
+     Breadcrumb'daki marka adi satir ici <h1> ile sarilir: gorunum ve yerlesim
+     degismez, sayfa kaymaz. Ayri baslik blogu eklemek 96 px kaydiriyordu. */
+  function markaH1() {
+    try {
+      if (!/^\/marka\/[^\/]+\/?$/.test(location.pathname) || document.querySelector("h1")) return;
+      var a = document.querySelector('#breadcrumbs a[href^="/marka/"]');
+      if (!a || !a.textContent.trim()) return;
+      var h = document.createElement("h1");
+      h.style.cssText = "display:inline;font:inherit;margin:0;padding:0;color:inherit";
+      a.parentNode.insertBefore(h, a);
+      h.appendChild(a);
+    } catch (e) {}
+  }
+
   function calistir() {
     aramaNoindex();
     bosListeNoindex();
@@ -476,6 +493,7 @@
     whatsapp();
     cerezBaglantisi();
     stoksuzAlternatif();
+    markaH1();
   }
 
   /* robots etiketi <head>'e mumkun olan en erken anda girsin; DOM'a dokunan
