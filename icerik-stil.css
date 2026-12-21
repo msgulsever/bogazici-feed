@@ -218,3 +218,6 @@ body.current-page-page-detail .contentbox-body [style*="margin-top: 0in"] {
 .bgz-alt-urun span { font-size: 13px; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .bgz-alt-not { font-size: 13px; line-height: 18px; margin: 0; }
 .bgz-alt-kat { font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; }
+
+/* Logosu olmayan markada tema "urun fotografi bekleniyor" yer tutucusunu ana gorselin ustune basiyor. Logo yuklenince kutu kendiliginden gorunur. */
+.product-brand-image:has(img[src*="nopic_image"]) { display: none; }
